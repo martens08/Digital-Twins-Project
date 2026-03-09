@@ -9,8 +9,21 @@ InitializationSettings:
   initial_conditions:
     heat_pump:
       power_set_point: 0 # Initial power setpoint [W]
+      max_power: 4600
     room:
       temperature: 20  # Initial temperature in the room.
-      outside_temperature: 12   # Temperature outside the room.
+      outside_temperature_mean: 12
+      outside_temperature_dif: 4   # Temperature outside the room.
       thermal_capacitance: 10000 # Represents how much heat is needed for a 1°C temperature increase.
-      thermal_resistance: 0.05  # Represents how well the room is insulated (higher R = better insulation).
+      thermal_resistance: 0.05
+      A: 200
+      h: 0.6
+      m: 300
+
+  controller:
+    voltage_range: 2  # Minimum voltage at the grid connection point.
+    temperature_opt: 22  # Maximum voltage at the grid connection point.
+    temperature_range: 5
+    kp: 0.035
+    ki: 0.00005
+        # Represents how well the room is insulated (higher R = better insulation).

@@ -17,7 +17,8 @@ controller_config, settings_configs = load_configurations(configurations_folder_
 electric_grid_model = Model(electric_grid_function)
 heat_pump_model = Model(heat_pump_function)
 room_model = Model(RoomFunction(settings_configs["config 1"]))
-controller_model = Model(partial(controller_function, controller_settings=controller_config))
+controller_model = Model(partial(controller_function, controller_settings=controller_config, 
+                         settings_configuration = settings_configs["config 1"]))
 
 # 3. Run co-simulation with the given configurations
 models = [electric_grid_model, heat_pump_model, room_model, controller_model]

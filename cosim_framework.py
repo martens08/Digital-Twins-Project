@@ -1,6 +1,7 @@
 """Co-simulation framework module. Contains Model and Manager classes for running the co-simulation."""
 import matplotlib.pyplot as plt
 import pandas as pd
+import numpy as np
 
 
 class Model:
@@ -31,6 +32,7 @@ class Manager:
         self.room = models[2]  # Third model is the room
         self.controller = models[-1]  # Last model is the controller
         self.settings_configuration = settings_configuration
+        self.I = 0
 
     def run_simulation(self):
         # Extract the relevant simulation parameters from the configuration
@@ -39,6 +41,12 @@ class Manager:
         start_time = config['InitializationSettings']['time']['start_time']
         end_time = config['InitializationSettings']['time']['end_time']
         delta_t = config['InitializationSettings']['time']['delta_t']
+        outside_temp_mean = config['InitializationSettings']['initial_conditions']['room']['outside_temperature_mean']
+        outside_temp_dif = config['InitializationSettings']['initial_conditions']['room']['outside_temperature_dif']
+
+        #Outside temperature
+        max = outside_temp_dif + outside_temp_mean; time = list(range(0,(end_time)*60,delta_t*60))
+        out_temp = [outside_temp_mean + (max - outside_temp_mean) * np.sin(2 * 3.14159 * (t/86400) - 2) for t in time]
 
         # Grid line data
         grid_topology = pd.read_csv(config['InitializationSettings']['grid_topology'])
@@ -79,10 +87,10 @@ class Manager:
             )
             smart_consumer_voltage = all_consumer_voltages["consumers"]["smart_consumer"]
             heat_production_from_hp = self.heat_pump.calculate(hp_power_setpoint)
-            room_temperature = self.room.calculate(heat_production_from_hp)
+            room_temperature = self.room.calculate(out_temp[time_step], heat_production_from_hp)
 
             # Adjust power setpoint using the controller
-            hp_power_setpoint =  self.controller.calculate(hp_power_setpoint, smart_consumer_voltage, room_temperature)
+            hp_power_setpoint =  self.controller.calculate(self, hp_power_setpoint, smart_consumer_voltage, room_temperature)
             print("-----------------------------------------------------------")
             print(f"New power setpoint: {hp_power_setpoint}")
             print("===========================================================")
