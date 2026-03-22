@@ -9,13 +9,12 @@ from power_grid_model import (
     DatasetType,
 )
 
-
 def electric_grid_function(
     active_power_df: pd.DataFrame,
     smart_consumer_power_setpoint: float,
     grid_topology: pd.DataFrame,
     time_step: pd.DatetimeIndex,
-    smart_consumer_name_in_active_power_df: str = "Customer_95",
+    smart_consumer_name_in_active_power_df: list[str],
 ) -> dict[str, float]:
     """Function to simulate power flow in an electricity grid."""
     # 1. Initialize voltages dictionary to store consumer voltages.
@@ -35,8 +34,10 @@ def electric_grid_function(
     # 5. Update voltages dictionary with consumer voltages
     voltages["consumers"].update(consumer_voltage_dict)
 
+    voltages["smart_consumers"] = {}
     # 6. Update voltages dictionary with smart consumer voltage and rename the key to "smart_consumer"
-    voltages["consumers"]["smart_consumer"] = voltages["consumers"].pop(smart_consumer_name_in_active_power_df)
+    for smart_consumer in smart_consumer_name_in_active_power_df:
+        voltages["smart_consumers"][smart_consumer] = voltages["consumers"].pop(smart_consumer)
 
     return voltages
 
@@ -48,8 +49,12 @@ def update_active_power_data_frame_with_smart_consumer_power_setpoint(
     time_step: pd.DatetimeIndex,
 ) -> pd.DataFrame:
     """Update active power data frame with smart consumer power setpoint."""
-    active_power_df.loc[time_step, smart_consumer_name_in_active_power_df] = smart_consumer_power_setpoint
-    return active_power_df
+    
+    #change load with setpoint for each smart house
+    for smart_consumer in smart_consumer_name_in_active_power_df:
+        active_power_df.loc[time_step, smart_consumer] += smart_consumer_power_setpoint[smart_consumer]
+
+        return active_power_df
 
 
 def run_power_flow(
@@ -133,5 +138,3 @@ def process_active_power_data_frame(active_power_df: pd.DataFrame) -> pd.DataFra
     active_power_df.columns = active_power_df.columns.str.replace(" (kW)", "")
     return active_power_df
 
-
-# Run script as standalone with no interaction between the models ...

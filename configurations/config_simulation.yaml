@@ -1,0 +1,17 @@
+InitializationSettings:
+  config_id: 1
+  smart_buses: [4,9,17,18,32,44,52,68,78,93]
+  battery_dist: 
+  time:
+    start_time: 0  # Start time (minutes)
+    end_time: 1500 # 44640  # End time (minutes, 31 days * 24 hours * 60 minutes)
+    delta_t: 15  # Time step (minutes)
+  temperature:
+    outside_temperature_mean: 12
+    outside_temperature_dif: 4
+  number_pv: 54
+  passive_consumers_power_setpoints: data/consumption_one_year_15min.csv
+  pv_generation: data/pv_one_year_15min.csv
+  combined: data/combined_active_power.csv
+  grid_topology: data/grid_topology.csv
+ 

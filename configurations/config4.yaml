@@ -1,0 +1,21 @@
+# House 4
+InitializationSettings:
+  id: 4
+  initial_conditions:
+    heat_pump:
+      power_set_point: 0
+      max_power: 1000
+      n: 0.51
+      Th: 40
+    room:
+      temperature: 21
+      A: 205
+      h: 0.59
+      m: 305
+  controller:
+    voltage_range: 2
+    temperature_opt: 22
+    temperature_range: 5
+    kp: 0.035
+    ki: 0.00005
+        # Represents how well the room is insulated (higher R = better insulation).
